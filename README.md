@@ -1,5 +1,4 @@
 # Store Sales Forecasting — Data Inspection
-
 Verification of local CSV files on 2026-11-13. The figures below accurately reflect the current files in `data/raw`; numeric fields are inferred from CSV contents, and dates follow the ISO format `YYYY-MM-DD`.
 
 ## Input Files
@@ -31,7 +30,3 @@ Train has 1,684 days and test has 16 days; both contain all 54 stores × 33 prod
 * `store_nbr` values in train, test, and transactions are all present in `stores.csv`.
 * When merging data, use the key `(date, store_nbr, family)` for train/test and `(date, store_nbr)` for transactions. Merge events according to their matching geographic scope; aggregate/create event features prior to merging so that multiple events on the same day do not duplicate prediction rows. For oil, retain missing values until deciding on an imputation strategy based on the training data.
 * `sales=0` in the sample submission is merely a template value, not an actual prediction. Preserve the test set's ID order when generating the final submission file.
-
-## Status of Generated Project Files
-
-Currently, `data/processed/a.csv`, `outputs/predictions/a.csv`, and `outputs/submissions/a.csv` are all empty files (0 bytes) with no headers or data rows. They are not valid submissions; they must be regenerated from the pipeline before use.
