@@ -1,5 +1,93 @@
-# Store Sales Forecasting — Data Inspection
-Verification of local CSV files on 2026-11-13. The figures below accurately reflect the current files in `data/raw`; numeric fields are inferred from CSV contents, and dates follow the ISO format `YYYY-MM-DD`.
+# Store Sales Forecasting
+
+## Làm việc trong hai notebook có sẵn
+
+1. Mở [notebooks/eda.ipynb](notebooks/eda.ipynb) để đọc, kiểm tra và phân tích dữ liệu bằng bảng, biểu đồ.
+2. Mở [notebooks/baseline.ipynb](notebooks/baseline.ipynb) để huấn luyện baseline trung bình và LightGBM, so sánh RMSLE trên 16 ngày validation, fit lại và tạo file nộp Kaggle.
+
+Trong mỗi notebook, chọn **Select Kernel → Python Environments** và Python trong `.venv` của dự án, xem các tham số trong ô cấu hình rồi chọn **Run All**. Các notebook dùng ba file `train.csv`, `test.csv`, `sample_submission.csv` trong `data/raw`.
+
+Sau khi `baseline.ipynb` chạy xong, các file dự đoán nằm tại:
+
+* `outputs/submissions/submission.csv`: baseline trung bình theo cửa hàng, nhóm hàng và thứ trong tuần.
+* `outputs/submissions/submission_lightgbm.csv`: mô hình LightGBM.
+
+Tải file CSV muốn đánh giá lên [trang cuộc thi Kaggle](https://www.kaggle.com/competitions/store-sales-time-series-forecasting). Các bước tạo đặc trưng, huấn luyện, đánh giá và xuất kết quả hiện trong từng ô của `baseline.ipynb`; các module Python cung cấp hàm dùng chung. Phần LSTM vẫn là mục để triển khai sau.
+
+## Chạy từ terminal (tùy chọn)
+
+Mở PowerShell tại thư mục dự án `UET_INT3405E_05_15-Store-Sales-Forcasting`. Môi trường `.venv` đã được chuẩn bị trên máy này. Nếu thiết lập trên máy khác, tạo môi trường và cài thư viện trước:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Chạy một lệnh để đăng nhập Kaggle, tải các CSV còn thiếu và tạo dự đoán:
+
+```powershell
+.\.venv\Scripts\python.exe generate_submission.py --login --download
+```
+
+Nếu đã có thông tin xác thực Kaggle được cấu hình sẵn, có thể bỏ `--login`. Khi đủ CSV trong `data/raw`, script dùng dữ liệu có sẵn.
+
+Script dùng baseline trung bình `log1p(sales)` trong 112 ngày gần nhất theo cửa hàng, nhóm hàng và thứ trong tuần. File kết quả nằm tại **`outputs/submissions/submission.csv`**; dùng file này để nộp trên [trang cuộc thi Kaggle](https://www.kaggle.com/competitions/store-sales-time-series-forecasting). Script kiểm tra cột `id,sales`, thứ tự ID, số dòng và dự đoán không âm trước khi thay thế file kết quả. File `submission.csv` cũ ở thư mục gốc được giữ nguyên.
+
+Baseline chỉ cần ba file `train.csv`, `test.csv`, `sample_submission.csv` trong `data/raw`. Tùy chọn `--login` yêu cầu nhập token trong terminal; ký tự nhập được ẩn. Token đăng nhập chỉ dùng trong tiến trình đang chạy, nên đăng nhập và tải dữ liệu được thực hiện trong cùng lệnh.
+
+Bạn có thể cần tham gia và chấp nhận quy định của cuộc thi trên Kaggle. Cách khác là tải dữ liệu tại [tab Data](https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data), giải nén các CSV vào `data/raw`, rồi chạy không cần mạng:
+
+```powershell
+.\.venv\Scripts\python.exe generate_submission.py
+```
+
+Để đánh giá RMSLE trên 16 ngày cuối của tập train trước khi fit lại toàn bộ train và xuất dự đoán:
+
+```powershell
+.\.venv\Scripts\python.exe generate_submission.py --validate
+```
+
+Có thể đăng nhập, tải dữ liệu và đánh giá trong cùng một lệnh:
+
+```powershell
+.\.venv\Scripts\python.exe generate_submission.py --login --download --validate
+```
+
+Các tùy chọn khác: `--data-dir` để chọn thư mục CSV, `--output` để chọn file kết quả và `--lookback-days` để đổi cửa sổ lịch sử; xem `--help` để biết chi tiết.
+
+## Chi tiết mô hình LightGBM
+
+Trong `notebooks/baseline.ipynb`, các ô lần lượt thực hiện đọc dữ liệu, chia validation, đánh giá baseline, tạo đặc trưng, huấn luyện LightGBM, so sánh RMSLE, xem độ quan trọng đặc trưng, fit lại và lưu kết quả. Các hàm dùng chung được import từ `train_lightgbm.py` và `sales_features.py`.
+
+Validation gồm 16 ngày cuối của train. Mô hình dừng sớm sau 80 vòng không cải thiện trên validation và dùng số vòng học đã chọn khi fit lại để dự đoán test. Target được biến đổi bằng `log1p(sales)`. Đặc trưng gồm cửa hàng, nhóm hàng, lịch, khuyến mãi, doanh số trễ và thống kê cửa sổ lịch sử. Độ trễ tính theo ngày thực để các ngày thiếu không làm lệch lịch; đặc trưng doanh số chỉ dùng thông tin đã biết khi bắt đầu dự báo 16 ngày.
+
+Các file kết quả chính:
+
+* `outputs/submissions/submission_lightgbm.csv`: file dự đoán để tải lên Kaggle.
+* `outputs/models/lightgbm.txt`: mô hình LightGBM đã fit lại.
+* `outputs/metrics/lightgbm.json`: báo cáo đánh giá trên validation.
+* `outputs/metrics/lightgbm_feature_importance.csv`: độ quan trọng của đặc trưng trong mô hình validation.
+* `outputs/predictions/lightgbm_validation.csv`: doanh số thực và dự đoán trên validation.
+
+Mặc định lấy các dòng mục tiêu trong 730 ngày gần nhất để huấn luyện; toàn bộ lịch sử có sẵn vẫn được dùng để tra đặc trưng quá khứ. Các mặc định khác: tối đa 1.500 vòng học, learning rate `0.05`, `num_leaves=63`, 4 luồng và seed `42`. Có thể chỉnh các giá trị này trong ô cấu hình của notebook. RMSLE validation là kết quả trên phần dữ liệu giữ lại ở máy, có thể khác điểm Kaggle.
+
+Nếu muốn chạy từ terminal, dùng script với cùng quy trình:
+
+```powershell
+.\.venv\Scripts\python.exe train_lightgbm.py
+```
+
+Để thử với ít dữ liệu và ít vòng học hơn:
+
+```powershell
+.\.venv\Scripts\python.exe train_lightgbm.py --train-days 365 --n-estimators 800
+```
+
+Khi chưa có dữ liệu, thêm `--login --download` vào lệnh chạy script để đăng nhập và tải các CSV còn thiếu trong cùng tiến trình. Dùng `--data-dir` để chọn thư mục CSV, `--output` để đổi nơi lưu submission và `--artifacts-dir` để đổi thư mục lưu mô hình/báo cáo/dự đoán validation; xem `--help` để biết các tham số khác.
+
+## Data Inspection — 2026-11-13
+
+The inspection below records a verification of local CSV files performed on 2026-11-13. It describes that dataset snapshot, not whether `data/raw` exists in the current checkout. Numeric fields were inferred from CSV contents, and dates follow the ISO format `YYYY-MM-DD`.
 
 ## Input Files
 

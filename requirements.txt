@@ -1,0 +1,13 @@
+# Data download and notebooks
+kagglehub
+jupyterlab
+ipykernel
+
+# Data analysis, visualization, and machine learning
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+lightgbm>=4.7.0
+xgboost>=3.4.1

@@ -1,6 +1,10 @@
 /env
 /venv
+/.venv/
+**/.ipynb_checkpoints/
+__pycache__/
 /log
 /.vscode
 /lib
 data/raw
+.venv/

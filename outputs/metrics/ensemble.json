@@ -1,0 +1,13 @@
+{
+  "model": "Ensemble (LightGBM + XGBoost)",
+  "workflow": "notebooks/baseline.ipynb",
+  "weight_lightgbm": 0.69,
+  "weight_xgboost": 0.31,
+  "equal_blend_rmsle": 0.4105880002485096,
+  "ensemble_rmsle": 0.4101729975210482,
+  "lightgbm_rmsle": 0.41121722916746606,
+  "xgboost_rmsle": 0.4154816157398043,
+  "baseline_rmsle": 0.5247908149540166,
+  "submission_rows": 28512,
+  "submission_path": "D:\\2027 kì 1\\ML\\UET_INT3405E_05_15-Store-Sales-Forcasting\\outputs\\submissions\\submission_ensemble.csv"
+}
