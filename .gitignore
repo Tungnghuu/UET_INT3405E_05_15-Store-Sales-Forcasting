@@ -4,3 +4,5 @@
 /.vscode
 /lib
 data/raw
+data/processed
+submissions
