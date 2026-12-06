@@ -15,9 +15,12 @@ jupyter_core==5.9.1
 jupyterlab_widgets==3.0.17
 kagglehub==1.0.3
 kagglesdk==0.1.38
+lightgbm==4.7.0
 matplotlib-inline==0.2.2
 nest-asyncio2==1.7.4
+numpy==2.5.5
 packaging==26.4
+pandas==3.1.1
 parso==0.8.7
 pexpect==4.9.0
 platformdirs==4.14.9
@@ -31,6 +34,7 @@ python-dateutil==4.0.0
 PyYAML==6.0.4
 pyzmq==27.3.0
 requests==2.34.2
+scipy==1.18.1
 stack-data==0.6.3
 tornado==6.6.1
 tqdm==4.70.1
@@ -40,3 +44,4 @@ tzdata==2026.6
 urllib3==2.8.0
 wcwidth==0.9.5
 widgetsnbextension==4.0.16
+xgboost==3.4.1
